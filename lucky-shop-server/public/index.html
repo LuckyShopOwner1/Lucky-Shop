@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Shop — торговая площадка MM2</title>
+<style>
+  :root{
+    --void: #07060f;
+    --deep-navy: #10102a;
+    --panel: #15142e;
+    --panel-2: #1c1a3d;
+    --violet: #8b5cf6;
+    --violet-bright: #b18cff;
+    --pink-glow: #d68bff;
+    --star: #eae6ff;
+    --star-dim: #9a94c9;
+    --line: rgba(139,92,246,0.22);
+    --godly: #ff5c5c;
+    --legendary: #ffb454;
+    --rare: #54c6ff;
+    --vintage: #cfd0e8;
+    --danger: #ff6b6b;
+    --ok: #4ade80;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background: var(--void);
+    color: var(--star);
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  canvas#stars{
+    position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block;
+    background: radial-gradient(ellipse at 20% -10%, #241c4a 0%, #0c0a1e 45%, #060510 100%);
+  }
+  .wrap{position:relative; z-index:1;}
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 5%;
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+    position: sticky; top:0; z-index: 30;
+    background: rgba(7,6,15,0.6);
+    flex-wrap:wrap; gap:14px;
+  }
+  .logo{ display:flex; align-items:center; gap:12px; cursor:pointer;}
+  .logo-mark{ width:38px; height:38px; }
+  .logo-mark svg{width:100%; height:100%;}
+  .logo-text{
+    font-family: 'Orbitron','Manrope',sans-serif;
+    font-size: 1.3rem; letter-spacing: 0.12em; font-weight:700;
+    background: linear-gradient(90deg, var(--violet-bright), var(--pink-glow));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .logo-sub{ font-size:0.6rem; letter-spacing:0.32em; color: var(--star-dim); margin-top:2px;}
+  nav{display:flex; gap:30px; font-size:0.86rem;}
+  nav a{color: var(--star-dim); text-decoration:none; transition: color .2s; cursor:pointer;}
+  nav a:hover, nav a.active{color: var(--star);}
+  nav a.active{ color: var(--violet-bright); border-bottom: 1px solid var(--violet-bright); padding-bottom:6px;}
+  .header-actions{display:flex; align-items:center; gap:10px;}
+  .btn{
+    border:none; border-radius:999px; cursor:pointer; font-weight:600; letter-spacing:0.02em;
+    transition: box-shadow .25s, transform .2s, background .2s;
+    font-family: inherit;
+  }
+  .btn-primary{ background: linear-gradient(120deg, var(--violet), #6425c9); color:#fff; padding:10px 20px; font-size:0.85rem;}
+  .btn-primary:hover{ box-shadow: 0 0 22px rgba(139,92,246,0.55); transform: translateY(-1px);}
+  .btn-primary:disabled{ opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none;}
+  .btn-ghost{ background: transparent; border:1px solid var(--line); color: var(--star); padding:9px 18px; font-size:0.85rem;}
+  .btn-ghost:hover{ border-color: var(--violet-bright); color: var(--violet-bright);}
+  .btn-danger{ background: rgba(255,107,107,0.12); border:1px solid rgba(255,107,107,0.4); color: var(--danger); padding:8px 14px; font-size:0.78rem; border-radius:8px;}
+  .user-chip{
+    display:flex; align-items:center; gap:8px; background: var(--panel); border:1px solid var(--line);
+    border-radius:999px; padding:7px 8px 7px 14px; font-size:0.85rem;
+  }
+  .avatar-dot{ width:26px; height:26px; border-radius:50%; background: linear-gradient(140deg, var(--violet-bright), var(--pink-glow)); display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800; color:#1a0f33;}
+
+  .hero{ padding: 60px 5% 30px; display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap;}
+  .hero-left{max-width:600px;}
+  .eyebrow{ font-size:0.7rem; letter-spacing:0.28em; color: var(--violet-bright); text-transform:uppercase; margin-bottom:14px; display:block;}
+  .hero h1{ font-family:'Orbitron','Manrope',sans-serif; font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height:1.14; font-weight:800; text-shadow: 0 0 26px rgba(139,92,246,0.35);}
+  .hero h1 span{ background: linear-gradient(90deg, var(--violet-bright), var(--pink-glow)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p{ margin-top:16px; color: var(--star-dim); font-size:0.98rem; line-height:1.65; max-width:520px;}
+  .hero-stats{ display:flex; gap:34px; margin-top:26px; flex-wrap:wrap;}
+  .stat-num{ font-family:'Orbitron','Manrope',sans-serif; font-size:1.4rem; font-weight:700;}
+  .stat-label{ font-size:0.7rem; color: var(--star-dim); letter-spacing:0.06em; margin-top:4px;}
+
+  .section-title{ padding: 10px 5% 0; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:14px;}
+  .section-title h2{ font-family:'Orbitron','Manrope',sans-serif; font-size:1.25rem; letter-spacing:0.04em;}
+  .section-title span{color:var(--star-dim); font-size:0.83rem;}
+
+  .toolbar{ margin: 18px 5% 0; display:flex; gap:12px; flex-wrap:wrap; align-items:center; background: var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px;}
+  .search-box{ flex:1; min-width:220px; display:flex; align-items:center; gap:10px; background: var(--void); border:1px solid var(--line); border-radius:10px; padding:10px 14px;}
+  .search-box input{ background:none; border:none; outline:none; color: var(--star); font-size:0.9rem; width:100%;}
+  .search-box input::placeholder{color: var(--star-dim);}
+  select{ background: var(--void); border:1px solid var(--line); color: var(--star); border-radius:10px; padding:10px 14px; font-size:0.85rem; cursor:pointer;}
+  .chip-group{ display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{ background: var(--void); border:1px solid var(--line); color: var(--star); border-radius:10px; padding:9px 14px; font-size:0.82rem; cursor:pointer; user-select:none;}
+  .chip.active{ background: linear-gradient(120deg, var(--violet), #6425c9); border-color: transparent; color:#fff; font-weight:600;}
+
+  .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:20px; padding: 24px 5% 40px;}
+  .empty-state{
+    margin: 24px 5% 60px; padding: 60px 20px; text-align:center; border:1px dashed var(--line); border-radius:18px;
+    color: var(--star-dim); background: var(--panel);
+  }
+  .empty-state .glyph{font-size:2.6rem; margin-bottom:14px;}
+  .empty-state h3{ color: var(--star); font-family:'Orbitron','Manrope',sans-serif; font-size:1.1rem; margin-bottom:8px;}
+
+  .card{
+    background: var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    display:flex; flex-direction:column; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; position:relative;
+  }
+  .card:hover{ transform: translateY(-5px); border-color: var(--violet-bright); box-shadow: 0 16px 40px rgba(139,92,246,0.25);}
+  .card-visual{ height:120px; position:relative; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 35% 25%, rgba(139,92,246,0.35), transparent 65%), var(--deep-navy); border-bottom:1px solid var(--line);}
+  .tier-tag{ position:absolute; top:10px; left:10px; font-size:0.58rem; font-weight:800; letter-spacing:0.08em; padding:4px 9px; border-radius:999px; color:#160a05;}
+  .tier-godly{ background: linear-gradient(90deg,var(--godly), #ff9a9a);}
+  .tier-legendary{ background: linear-gradient(90deg,var(--legendary), #ffd27a);}
+  .tier-rare{ background: linear-gradient(90deg,var(--rare), #a4e4ff); color:#04202e;}
+  .tier-vintage{ background: linear-gradient(90deg,#c9c9d6,#eaeaf2); color:#1a1a24;}
+  .card-glyph{ font-size:2.3rem; filter: drop-shadow(0 0 10px rgba(214,139,255,0.6));}
+  .card-body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:7px; flex:1;}
+  .card-name{ font-weight:700; font-size:0.94rem;}
+  .card-cat{ font-size:0.7rem; color: var(--star-dim); letter-spacing:0.04em;}
+  .card-seller{ display:flex; align-items:center; gap:8px; margin-top:2px; font-size:0.74rem; color: var(--star-dim);}
+  .card-footer{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:10px; border-top: 1px dashed var(--line);}
+  .price{ font-family:'Orbitron','Manrope',sans-serif; font-weight:700; color: var(--violet-bright); font-size:1.02rem;}
+  .price small{ color: var(--star-dim); font-weight:500; font-size:0.66rem;}
+  .view-btn{ background: transparent; border:1px solid var(--violet); color: var(--violet-bright); border-radius:8px; padding:7px 13px; font-size:0.74rem; cursor:pointer; transition: all .2s;}
+  .view-btn:hover{ background: var(--violet); color:#fff;}
+
+  .disclaimer{ margin: 0 5% 40px; padding:16px 20px; background: var(--panel); border:1px dashed var(--line); border-radius:14px; font-size:0.76rem; color: var(--star-dim); line-height:1.6;}
+  footer{ text-align:center; padding: 24px 5% 100px; color: var(--star-dim); font-size:0.76rem; border-top:1px solid var(--line);}
+  footer b{color: var(--violet-bright);}
+
+  /* Modal */
+  .overlay{ position:fixed; inset:0; background: rgba(6,5,14,0.72); backdrop-filter: blur(3px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px;}
+  .overlay.show{ display:flex;}
+  .modal{ background: linear-gradient(160deg, var(--panel-2), var(--panel)); border:1px solid var(--line); border-radius:18px; padding:26px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; box-shadow: 0 30px 80px rgba(0,0,0,0.5); position:relative;}
+  .modal.wide{max-width:560px;}
+  .modal-close{ position:absolute; top:16px; right:18px; background:none; border:none; color: var(--star-dim); font-size:1.2rem; cursor:pointer;}
+  .modal-close:hover{color:var(--star);}
+  .modal h3{ font-family:'Orbitron','Manrope',sans-serif; font-size:1.15rem; margin-bottom:6px;}
+  .modal .sub{ color: var(--star-dim); font-size:0.82rem; margin-bottom:18px;}
+  .field{ margin-bottom:14px;}
+  .field label{ display:block; font-size:0.76rem; color: var(--star-dim); margin-bottom:6px; letter-spacing:0.03em;}
+  .field input, .field textarea, .field select{
+    width:100%; background: var(--void); border:1px solid var(--line); color: var(--star);
+    border-radius:9px; padding:10px 12px; font-size:0.88rem; font-family:inherit; outline:none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{ border-color: var(--violet-bright);}
+  .field textarea{resize:vertical; min-height:70px;}
+  .form-row{ display:flex; gap:12px;}
+  .form-row .field{flex:1;}
+  .error-msg{ color: var(--danger); font-size:0.78rem; margin-top:-6px; margin-bottom:12px; min-height:1em;}
+  .modal-footer-note{ font-size:0.72rem; color: var(--star-dim); margin-top:14px; line-height:1.5;}
+  .switch-link{ color: var(--violet-bright); cursor:pointer; text-decoration:underline;}
+
+  /* detail modal */
+  .detail-visual{ height:160px; border-radius:12px; background: radial-gradient(circle at 30% 20%, rgba(214,139,255,0.4), transparent 60%), linear-gradient(160deg, #241c4a, #0c0a1e); display:flex; align-items:center; justify-content:center; margin-bottom:16px; position:relative;}
+  .detail-visual .card-glyph{font-size:3.4rem;}
+  .detail-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--line); font-size:0.85rem;}
+  .detail-row span:first-child{color:var(--star-dim);}
+  .detail-desc{ margin-top:14px; font-size:0.85rem; color: var(--star); line-height:1.6;}
+
+  /* cookie banner */
+  .cookie-bar{
+    position:fixed; bottom:0; left:0; right:0; z-index:90; background: rgba(10,9,22,0.96); border-top:1px solid var(--line);
+    padding:16px 5%; display:none; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    backdrop-filter: blur(8px);
+  }
+  .cookie-bar.show{display:flex;}
+  .cookie-bar p{ font-size:0.82rem; color: var(--star-dim); max-width:640px; line-height:1.5;}
+  .cookie-bar .actions{display:flex; gap:10px; flex-shrink:0;}
+
+  .toast{
+    position:fixed; top:90px; right:24px; z-index:200; background: var(--panel); border:1px solid var(--violet-bright);
+    color:var(--star); padding:12px 18px; border-radius:10px; font-size:0.85rem; box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    opacity:0; transform: translateY(-8px); transition: all .3s; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
+  .toast.err{border-color: var(--danger);}
+
+  .empty-mini{ text-align:center; padding:30px 10px; color:var(--star-dim); font-size:0.85rem;}
+  .storage-warning{
+    position:relative; z-index:40; background: rgba(255,107,107,0.14); border-bottom:1px solid rgba(255,107,107,0.4);
+    color:#ffb3b3; font-size:0.82rem; text-align:center; padding:10px 5%;
+  }
+
+  @media (max-width: 720px){
+    nav{display:none;}
+    .hero{flex-direction:column;}
+    .form-row{flex-direction:column; gap:0;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="storage-warning" id="storage-warning" style="display:none;">
+  ⚠ Не получилось связаться с сервером Lucky Shop. Проверь, что серверный процесс (node server.js) запущен, и обнови страницу.
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="logo" onclick="showSection('home')">
+      <div class="logo-mark">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 2 L23 15 L36 18 L23 21 L20 34 L17 21 L4 18 L17 15 Z" fill="url(#g1)"/>
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="40" y2="40">
+            <stop offset="0" stop-color="#b18cff"/><stop offset="1" stop-color="#d68bff"/>
+          </linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">LUCKY SHOP</div>
+        <div class="logo-sub">MM2 TRADING HUB</div>
+      </div>
+    </div>
+    <nav>
+      <a class="active" onclick="showSection('home')">Витрина</a>
+      <a onclick="filterCategory('Нож')">Ножи</a>
+      <a onclick="filterCategory('Пушка')">Пушки</a>
+      <a onclick="filterCategory('Питомец')">Питомцы</a>
+      <a onclick="openProfile()">Мой профиль</a>
+    </nav>
+    <div class="header-actions" id="header-actions"></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-left">
+      <span class="eyebrow">✦ Площадка комьюнити · не аффилировано с Roblox</span>
+      <h1>Торгуй скинами <span>Murder Mystery 2</span> среди звёзд</h1>
+      <p>Lucky Shop — витрина, где игроки MM2 регистрируются и сами выставляют ножи, пушки и питомцев на продажу или обмен. Все лоты — реальные, добавленные пользователями площадки.</p>
+      <div class="hero-stats">
+        <div><div class="stat-num" id="stat-lots">0</div><div class="stat-label">лотов сейчас</div></div>
+        <div><div class="stat-num" id="stat-sellers">0</div><div class="stat-label">продавцов</div></div>
+        <div><div class="stat-num">24/7</div><div class="stat-label">живая витрина</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>Все лоты</h2>
+    <span id="lots-count-label">Пока лотов нет</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <span>🔎</span>
+      <input type="text" id="search-input" placeholder="Найти предмет, например: Chroma, Seer, Ancient…">
+    </div>
+    <select id="category-select">
+      <option value="">Все категории</option>
+      <option value="Нож">Ножи</option>
+      <option value="Пушка">Пушки</option>
+      <option value="Питомец">Питомцы</option>
+      <option value="Набор">Наборы</option>
+    </select>
+    <select id="sort-select">
+      <option value="new">Сначала новые</option>
+      <option value="price-asc">Цена: по возрастанию</option>
+      <option value="price-desc">Цена: по убыванию</option>
+    </select>
+    <div class="chip-group" id="tier-chips">
+      <div class="chip active" data-tier="">Все</div>
+      <div class="chip" data-tier="godly">Godly</div>
+      <div class="chip" data-tier="legendary">Legendary</div>
+      <div class="chip" data-tier="rare">Rare</div>
+      <div class="chip" data-tier="vintage">Vintage</div>
+    </div>
+    <button class="btn btn-primary" id="new-listing-btn" onclick="openListingForm()">+ Выставить лот</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="empty-state" style="display:none;">
+    <div class="glyph">🛰️</div>
+    <h3>Лотов пока нет</h3>
+    <p>Зарегистрируйся и стань первым, кто выставит предмет на Lucky Shop.</p>
+  </div>
+
+  <div class="disclaimer">
+    ⚠ Lucky Shop — витрина-каталог, сделанная фанатами. Все сделки игроки согласуют и проводят между собой самостоятельно — площадка не хранит и не переводит предметы или валюту, не является платёжным сервисом и не гарантирует безопасность обмена. Название и предметы Murder Mystery 2 принадлежат их правообладателям, сайт не связан с Roblox Corporation. Аккаунты и лоты хранятся на сервере Lucky Shop и видны всем посетителям — не используй реальный пароль от Roblox или других сервисов.
+  </div>
+
+  <footer>Сделано для комьюнити MM2 · <b>Lucky Shop</b> © 2026</footer>
+</div>
+
+<!-- Register Modal -->
+<div class="overlay" id="overlay-register">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('overlay-register')">✕</button>
+    <h3>Регистрация</h3>
+    <div class="sub">Создай аккаунт продавца на Lucky Shop</div>
+    <div class="field">
+      <label>Никнейм</label>
+      <input type="text" id="reg-username" placeholder="Например, Nebulaxx" autocomplete="off">
+      <div id="reg-username-status" style="font-size:0.74rem; margin-top:6px; min-height:1em;"></div>
+    </div>
+    <div class="field"><label>Пароль</label><input type="password" id="reg-password" placeholder="Минимум 6 символов"></div>
+    <div class="field"><label>Повтори пароль</label><input type="password" id="reg-password2" placeholder="Ещё раз"></div>
+    <div class="error-msg" id="reg-error"></div>
+    <button class="btn btn-primary" style="width:100%;" id="reg-submit" onclick="handleRegister()">Создать аккаунт</button>
+    <div class="modal-footer-note">Уже есть аккаунт? <span class="switch-link" onclick="closeModal('overlay-register'); openModal('overlay-login')">Войти</span><br><br>Регистрируясь, ты соглашаешься, что данные аккаунта хранятся на сервере площадки и не предназначены для секретных паролей от других сервисов.</div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="overlay" id="overlay-login">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('overlay-login')">✕</button>
+    <h3>Вход</h3>
+    <div class="sub">Войди в свой аккаунт Lucky Shop</div>
+    <div class="field"><label>Никнейм</label><input type="text" id="login-username" placeholder="Твой ник"></div>
+    <div class="field"><label>Пароль</label><input type="password" id="login-password" placeholder="Пароль"></div>
+    <div class="error-msg" id="login-error"></div>
+    <button class="btn btn-primary" style="width:100%;" id="login-submit" onclick="handleLogin()">Войти</button>
+    <div class="modal-footer-note">Нет аккаунта? <span class="switch-link" onclick="closeModal('overlay-login'); openModal('overlay-register')">Зарегистрироваться</span></div>
+  </div>
+</div>
+
+<!-- New listing modal -->
+<div class="overlay" id="overlay-listing-form">
+  <div class="modal wide">
+    <button class="modal-close" onclick="closeModal('overlay-listing-form')">✕</button>
+    <h3>Выставить лот</h3>
+    <div class="sub">Заполни карточку предмета так, как хочешь показать его покупателям</div>
+    <div class="field"><label>Название предмета</label><input type="text" id="lot-name" placeholder="Например, Chroma Seer"></div>
+    <div class="form-row">
+      <div class="field"><label>Категория</label>
+        <select id="lot-cat"><option value="Нож">Нож</option><option value="Пушка">Пушка</option><option value="Питомец">Питомец</option><option value="Набор">Набор</option></select>
+      </div>
+      <div class="field"><label>Редкость</label>
+        <select id="lot-tier"><option value="godly">Godly</option><option value="legendary">Legendary</option><option value="rare">Rare</option><option value="vintage">Vintage</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Цена (в монетах)</label><input type="number" id="lot-price" min="1" placeholder="Например, 1200"></div>
+      <div class="field"><label>Эмодзи-иконка</label><input type="text" id="lot-glyph" placeholder="🔪 🔫 ✨" maxlength="4"></div>
+    </div>
+    <div class="field"><label>Описание</label><textarea id="lot-desc" placeholder="Состояние предмета, откуда он, почему продаёшь"></textarea></div>
+    <div class="field"><label>Условия сделки</label><textarea id="lot-terms" placeholder="Например: только обмен, добавь в друзья в Roblox, торг уместен"></textarea></div>
+    <div class="error-msg" id="lot-error"></div>
+    <button class="btn btn-primary" style="width:100%;" id="lot-submit" onclick="handleCreateListing()">Опубликовать лот</button>
+  </div>
+</div>
+
+<!-- Detail modal -->
+<div class="overlay" id="overlay-detail">
+  <div class="modal wide" id="detail-content"></div>
+</div>
+
+<!-- Profile modal -->
+<div class="overlay" id="overlay-profile">
+  <div class="modal wide">
+    <button class="modal-close" onclick="closeModal('overlay-profile')">✕</button>
+    <h3 id="profile-title">Мой профиль</h3>
+    <div class="sub">Твои лоты на Lucky Shop</div>
+    <div id="profile-listings"></div>
+  </div>
+</div>
+
+<div class="cookie-bar" id="cookie-bar">
+  <p>Lucky Shop использует cookie и хранилище браузера, чтобы запомнить твой вход, а лоты и аккаунты хранит на сервере — общими для всех посетителей. Продолжая пользоваться сайтом, ты соглашаешься с этим и с условиями площадки.</p>
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="acceptCookies()">Принять</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- starfield ---------------- */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let w, h, stars = [];
+function resize(){ w = canvas.width = window.innerWidth; h = canvas.height = document.documentElement.scrollHeight; }
+function initStars(){
+  stars = [];
+  const count = Math.floor((w*h)/9000);
+  for(let i=0;i<count;i++){
+    stars.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.4 + 0.3,
+      tw: Math.random()*Math.PI*2, speed: Math.random()*0.015 + 0.005, hue: Math.random() > 0.82 ? 'p' : 'w' });
+  }
+}
+function drawStars(){
+  ctx.clearRect(0,0,w,h);
+  for(const s of stars){
+    s.tw += s.speed;
+    const alpha = 0.4 + Math.sin(s.tw)*0.5;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = s.hue==='p' ? `rgba(214,139,255,${Math.max(0,alpha)})` : `rgba(234,230,255,${Math.max(0,alpha)})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+window.addEventListener('resize', ()=>{ resize(); initStars(); });
+resize(); initStars(); drawStars();
+
+/* ---------------- helpers ---------------- */
+function toast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(()=>{ t.className = 'toast'; }, 2600);
+}
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------------- state ---------------- */
+let session = null; // {username}
+let allListings = [];
+let activeTier = '';
+let activeCategory = '';
+
+/* ---------------- storage layer (real backend: fetch calls to the Lucky Shop server) ---------------- */
+/* All accounts and listings now live on the SERVER (data.json / a real database), shared by every
+   visitor. The only thing this browser keeps for itself is its own login token, exactly like any
+   real website (that token is not the password — it's a random session key issued by the server). */
+
+const API = ''; // same-origin: server serves this page AND the API, so relative paths just work
+
+function setCookie(name, value, days){
+  const d = new Date();
+  d.setTime(d.getTime() + days*24*60*60*1000);
+  document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+}
+function getCookie(name){
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+function deleteCookie(name){
+  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+}
+
+function getToken(){
+  try{ return localStorage.getItem('lucky_token') || getCookie('lucky_token_bak'); }
+  catch(e){ return getCookie('lucky_token_bak'); }
+}
+function setToken(token){
+  try{ localStorage.setItem('lucky_token', token); }catch(e){}
+  setCookie('lucky_token_bak', token, 30); // backup so login survives even if localStorage is cleared/blocked
+}
+function clearToken(){
+  try{ localStorage.removeItem('lucky_token'); }catch(e){}
+  deleteCookie('lucky_token_bak');
+}
+
+async function apiFetch(pathname, opts = {}){
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  const token = getToken();
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + pathname, Object.assign({}, opts, { headers }));
+  let data = {};
+  try{ data = await res.json(); }catch(e){ /* empty body */ }
+  if(!res.ok) throw new Error(data.error || ('Ошибка сервера (' + res.status + ')'));
+  return data;
+}
+
+async function checkUsernameAvailable(username){
+  try{
+    const data = await apiFetch('/api/check-username?u=' + encodeURIComponent(username));
+    return data; // {valid, available}
+  }catch(e){ return {valid:false, available:false, networkError:true}; }
+}
+
+async function registerAccount(username, password){
+  try{
+    const data = await apiFetch('/api/register', { method:'POST', body: JSON.stringify({username, password}) });
+    setToken(data.token);
+    return { success:true };
+  }catch(e){ return { error: e.message }; }
+}
+async function loginAccount(username, password){
+  try{
+    const data = await apiFetch('/api/login', { method:'POST', body: JSON.stringify({username, password}) });
+    setToken(data.token);
+    return { success:true };
+  }catch(e){ return { error: e.message }; }
+}
+async function saveSession(){ /* token already stored by registerAccount/loginAccount */ }
+async function loadSession(){
+  const token = getToken();
+  if(!token) return null;
+  try{
+    const data = await apiFetch('/api/me');
+    return { username: data.username };
+  }catch(e){
+    clearToken(); // stale/expired token
+    return null;
+  }
+}
+async function clearSession(){
+  try{ await apiFetch('/api/logout', { method:'POST' }); }catch(e){}
+  clearToken();
+}
+
+async function createListing(data){
+  const res = await apiFetch('/api/listings', { method:'POST', body: JSON.stringify(data) });
+  return res.listing;
+}
+async function deleteListing(id){
+  await apiFetch('/api/listings/' + encodeURIComponent(id), { method:'DELETE' });
+}
+async function loadAllListings(){
+  const data = await apiFetch('/api/listings');
+  return data.listings;
+}
+
+async function checkCookieConsent(){
+  return getCookie('lucky_cookie_consent') === 'true';
+}
+async function acceptCookies(){
+  setCookie('lucky_cookie_consent', 'true', 180);
+  document.getElementById('cookie-bar').classList.remove('show');
+}
+
+/* ---------------- header rendering ---------------- */
+function renderHeader(){
+  const el = document.getElementById('header-actions');
+  if(session){
+    const initial = session.username.slice(0,1).toUpperCase();
+    el.innerHTML = `
+      <div class="user-chip">
+        <div class="avatar-dot">${esc(initial)}</div>
+        ${esc(session.username)}
+      </div>
+      <button class="btn btn-ghost" onclick="handleLogout()">Выйти</button>
+    `;
+  }else{
+    el.innerHTML = `
+      <button class="btn btn-ghost" onclick="openModal('overlay-login')">Войти</button>
+      <button class="btn btn-primary" onclick="openModal('overlay-register')">Регистрация</button>
+    `;
+  }
+}
+
+async function handleLogout(){
+  await clearSession();
+  session = null;
+  renderHeader();
+  toast('Ты вышел из аккаунта');
+}
+
+/* ---------------- auth handlers ---------------- */
+async function handleRegister(){
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const password2 = document.getElementById('reg-password2').value;
+  const errEl = document.getElementById('reg-error');
+  errEl.textContent = '';
+  if(username.length < 3){ errEl.textContent = 'Ник должен быть от 3 символов'; return; }
+  if(!/^[a-zA-Zа-яА-Я0-9_]+$/.test(username)){ errEl.textContent = 'Только буквы, цифры и подчёркивание'; return; }
+  if(password.length < 6){ errEl.textContent = 'Пароль должен быть от 6 символов'; return; }
+  if(password !== password2){ errEl.textContent = 'Пароли не совпадают'; return; }
+  const btn = document.getElementById('reg-submit');
+  btn.disabled = true; btn.textContent = 'Создаём...';
+  try{
+    const res = await registerAccount(username, password);
+    if(res.error){ errEl.textContent = res.error; }
+    else{
+      await saveSession(username);
+      session = {username};
+      renderHeader();
+      closeModal('overlay-register');
+      document.getElementById('reg-username').value = '';
+      document.getElementById('reg-password').value = '';
+      document.getElementById('reg-password2').value = '';
+      toast('Аккаунт создан, добро пожаловать!');
+    }
+  }catch(e){ errEl.textContent = 'Ошибка сохранения, попробуй ещё раз'; }
+  btn.disabled = false; btn.textContent = 'Создать аккаунт';
+}
+
+async function handleLogin(){
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  if(!username || !password){ errEl.textContent = 'Заполни ник и пароль'; return; }
+  const btn = document.getElementById('login-submit');
+  btn.disabled = true; btn.textContent = 'Входим...';
+  try{
+    const res = await loginAccount(username, password);
+    if(res.error){ errEl.textContent = res.error; }
+    else{
+      await saveSession(username);
+      session = {username};
+      renderHeader();
+      closeModal('overlay-login');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      toast('Вход выполнен');
+    }
+  }catch(e){ errEl.textContent = 'Ошибка входа, попробуй ещё раз'; }
+  btn.disabled = false; btn.textContent = 'Войти';
+}
+
+/* ---------------- listings ---------------- */
+function openListingForm(){
+  if(!session){ toast('Сначала войди или зарегистрируйся', true); openModal('overlay-login'); return; }
+  openModal('overlay-listing-form');
+}
+
+async function handleCreateListing(){
+  const name = document.getElementById('lot-name').value.trim();
+  const cat = document.getElementById('lot-cat').value;
+  const tier = document.getElementById('lot-tier').value;
+  const price = parseInt(document.getElementById('lot-price').value, 10);
+  const glyph = document.getElementById('lot-glyph').value.trim() || '✨';
+  const desc = document.getElementById('lot-desc').value.trim();
+  const terms = document.getElementById('lot-terms').value.trim();
+  const errEl = document.getElementById('lot-error');
+  errEl.textContent = '';
+  if(name.length < 2){ errEl.textContent = 'Укажи название предмета'; return; }
+  if(!price || price <= 0){ errEl.textContent = 'Укажи цену больше нуля'; return; }
+  const btn = document.getElementById('lot-submit');
+  btn.disabled = true; btn.textContent = 'Публикуем...';
+  try{
+    await createListing({ name, cat, tier, price, glyph, desc, terms, seller: session.username });
+    closeModal('overlay-listing-form');
+    ['lot-name','lot-price','lot-glyph','lot-desc','lot-terms'].forEach(id => document.getElementById(id).value = '');
+    toast('Лот опубликован');
+    await refreshListings();
+  }catch(e){ errEl.textContent = 'Не получилось сохранить лот, попробуй ещё раз'; }
+  btn.disabled = false; btn.textContent = 'Опубликовать лот';
+}
+
+const tierLabel = {godly:'GODLY', legendary:'LEGENDARY', rare:'RARE', vintage:'VINTAGE'};
+
+function applyFilters(list){
+  const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+  const cat = document.getElementById('category-select').value;
+  const sort = document.getElementById('sort-select').value;
+  let out = list.filter(l => {
+    if(activeTier && l.tier !== activeTier) return false;
+    if(cat && l.cat !== cat) return false;
+    if(q && !l.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(sort === 'price-asc') out.sort((a,b)=>a.price-b.price);
+  else if(sort === 'price-desc') out.sort((a,b)=>b.price-a.price);
+  else out.sort((a,b)=>b.createdAt-a.createdAt);
+  return out;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty-state');
+  const filtered = applyFilters(allListings);
+  const label = document.getElementById('lots-count-label');
+
+  if(allListings.length === 0){
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    label.textContent = 'Пока лотов нет';
+  }else if(filtered.length === 0){
+    empty.style.display = 'block';
+    document.querySelector('#empty-state h3').textContent = 'Ничего не найдено';
+    document.querySelector('#empty-state p').textContent = 'Попробуй изменить фильтры или поисковый запрос.';
+    grid.innerHTML = '';
+    label.textContent = '0 лотов по фильтру';
+  }else{
+    empty.style.display = 'none';
+    label.textContent = `${filtered.length} лот(ов) показано`;
+    grid.innerHTML = filtered.map(item => `
+      <div class="card">
+        <div class="card-visual">
+          <span class="tier-tag tier-${item.tier}">${tierLabel[item.tier] || ''}</span>
+          <span class="card-glyph">${esc(item.glyph)}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${esc(item.name)}</div>
+          <div class="card-cat">${esc(item.cat)}</div>
+          <div class="card-seller"><span>👤</span> ${esc(item.seller)}</div>
+          <div class="card-footer">
+            <div class="price">${item.price.toLocaleString('ru-RU')} <small>монет</small></div>
+            <button class="view-btn" onclick="openDetail('${item.id}')">Смотреть</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('stat-lots').textContent = allListings.length;
+  document.getElementById('stat-sellers').textContent = new Set(allListings.map(l=>l.seller)).size;
+}
+
+async function refreshListings(){
+  allListings = await loadAllListings();
+  renderGrid();
+}
+
+function filterCategory(cat){
+  showSection('home');
+  document.getElementById('category-select').value = cat;
+  renderGrid();
+}
+
+function openDetail(id){
+  const item = allListings.find(l => l.id === id);
+  if(!item) return;
+  const canDelete = session && session.username === item.seller;
+  document.getElementById('detail-content').innerHTML = `
+    <button class="modal-close" onclick="closeModal('overlay-detail')">✕</button>
+    <div class="detail-visual"><span class="tier-tag tier-${item.tier}" style="position:absolute; top:12px; left:12px;">${tierLabel[item.tier]||''}</span><span class="card-glyph">${esc(item.glyph)}</span></div>
+    <h3>${esc(item.name)}</h3>
+    <div class="sub">${esc(item.cat)}</div>
+    <div class="detail-row"><span>Цена</span><span style="color:var(--violet-bright); font-weight:700;">${item.price.toLocaleString('ru-RU')} монет</span></div>
+    <div class="detail-row"><span>Продавец</span><span>${esc(item.seller)}</span></div>
+    <div class="detail-row"><span>Опубликован</span><span>${new Date(item.createdAt).toLocaleDateString('ru-RU')}</span></div>
+    ${item.desc ? `<div><div class="field" style="margin-top:14px;"><label>Описание</label></div><div class="detail-desc">${esc(item.desc)}</div></div>` : ''}
+    ${item.terms ? `<div><div class="field" style="margin-top:10px;"><label>Условия сделки</label></div><div class="detail-desc">${esc(item.terms)}</div></div>` : ''}
+    <div class="modal-footer-note">Чтобы договориться о сделке, свяжись с продавцом ${esc(item.seller)} напрямую в Roblox или Discord. Lucky Shop не проводит и не гарантирует сделки между игроками.</div>
+    ${canDelete ? `<button class="btn btn-danger" style="width:100%; margin-top:14px;" onclick="handleDeleteFromDetail('${item.id}')">Снять лот с продажи</button>` : ''}
+  `;
+  openModal('overlay-detail');
+}
+
+async function handleDeleteFromDetail(id){
+  await deleteListing(id);
+  closeModal('overlay-detail');
+  toast('Лот снят с продажи');
+  await refreshListings();
+  renderProfile();
+}
+
+/* ---------------- profile ---------------- */
+function openProfile(){
+  if(!session){ toast('Сначала войди или зарегистрируйся', true); openModal('overlay-login'); return; }
+  renderProfile();
+  openModal('overlay-profile');
+}
+function renderProfile(){
+  if(!session) return;
+  document.getElementById('profile-title').textContent = `Профиль: ${session.username}`;
+  const mine = allListings.filter(l => l.seller === session.username);
+  const box = document.getElementById('profile-listings');
+  if(mine.length === 0){
+    box.innerHTML = `<div class="empty-mini">У тебя пока нет активных лотов. <span class="switch-link" onclick="closeModal('overlay-profile'); openListingForm();">Выставить первый →</span></div>`;
+    return;
+  }
+  box.innerHTML = mine.map(item => `
+    <div class="detail-row" style="align-items:center;">
+      <span>${esc(item.glyph)} ${esc(item.name)} · ${item.price.toLocaleString('ru-RU')} монет</span>
+      <button class="btn btn-danger" onclick="handleDeleteFromProfile('${item.id}')">Удалить</button>
+    </div>
+  `).join('');
+}
+async function handleDeleteFromProfile(id){
+  await deleteListing(id);
+  toast('Лот удалён');
+  await refreshListings();
+  renderProfile();
+}
+
+function showSection(){ /* single-page, reserved for future nav */ window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ---------------- live username check on registration ---------------- */
+let usernameCheckTimer = null;
+document.getElementById('reg-username').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  const statusEl = document.getElementById('reg-username-status');
+  clearTimeout(usernameCheckTimer);
+  if(!val){ statusEl.textContent = ''; return; }
+  if(val.length < 3){ statusEl.textContent = 'Минимум 3 символа'; statusEl.style.color = 'var(--star-dim)'; return; }
+  statusEl.textContent = 'Проверяем…';
+  statusEl.style.color = 'var(--star-dim)';
+  usernameCheckTimer = setTimeout(async () => {
+    const result = await checkUsernameAvailable(val);
+    if(result.networkError){ statusEl.textContent = ''; return; }
+    if(!result.valid){
+      statusEl.textContent = 'Только буквы, цифры и подчёркивание, 3-20 символов';
+      statusEl.style.color = 'var(--danger)';
+    }else if(result.available){
+      statusEl.textContent = '✓ ник свободен';
+      statusEl.style.color = 'var(--ok)';
+    }else{
+      statusEl.textContent = '✕ этот ник уже занят';
+      statusEl.style.color = 'var(--danger)';
+    }
+  }, 400);
+});
+
+/* ---------------- filter wiring ---------------- */
+document.getElementById('search-input').addEventListener('input', renderGrid);
+document.getElementById('category-select').addEventListener('change', renderGrid);
+document.getElementById('sort-select').addEventListener('change', renderGrid);
+document.getElementById('tier-chips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  document.querySelectorAll('#tier-chips .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  activeTier = chip.dataset.tier;
+  renderGrid();
+});
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', (e) => { if(e.target === ov) ov.classList.remove('show'); });
+});
+
+/* ---------------- init ---------------- */
+(async function init(){
+  try{ session = await loadSession(); }catch(e){ session = null; }
+  renderHeader();
+  try{
+    const consented = await checkCookieConsent();
+    if(!consented) document.getElementById('cookie-bar').classList.add('show');
+  }catch(e){}
+  try{
+    await refreshListings();
+  }catch(e){
+    document.getElementById('storage-warning').style.display = 'block';
+    toast('Не получилось загрузить лоты с сервера', true);
+  }
+})();
+</script>
+
+</body>
+</html>

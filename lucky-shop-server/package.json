@@ -1,0 +1,13 @@
+{
+  "name": "lucky-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lucky Shop — торговая площадка MM2 с общими аккаунтами и лотами для всех посетителей.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

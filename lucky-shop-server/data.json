@@ -1,0 +1,16 @@
+{
+  "users": {
+    "BlayzOfficial": {
+      "salt": "99d8b0db003baf45802c279fcb45c769",
+      "hash": "f1244bda3890f973bf75905d8224f30ff75561915a11ef97f73b371c78571e7f45b1a4d58dbaca33d6de2a841e2b1692bb97726aed34e86aabdfe4db3b97f623",
+      "joined": 1785783287898
+    }
+  },
+  "listings": [],
+  "sessions": {
+    "63b77573bb0ba4743ca5de2526b027adddc51fdfd198ce05f227f81235da90e7": {
+      "username": "BlayzOfficial",
+      "expires": 1788375350796
+    }
+  }
+}
